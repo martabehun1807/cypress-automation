@@ -9,7 +9,8 @@
     "test:qauto2": "cypress run --config-file cypress.qauto2.config.js",
     "test:garage": "cypress run --config-file cypress.qauto.config.js --spec cypress/e2e/garage.cy.js",
     "test:expenses": "cypress run --config-file cypress.qauto.config.js --spec cypress/e2e/expenses.cy.js",
-    "test:docker:firefox": "docker run --rm -it --platform linux/amd64 -v \"$PWD:/e2e\" -w /e2e cypress/included:13.6.0 --browser firefox --spec cypress/e2e/spec.cy.js --config video=false"
+    "docker:build": "docker build --platform linux/amd64 -t cypress-firefox .",
+    "test:docker:firefox": "docker run --rm -it --platform linux/amd64 -v \"$PWD:/e2e\" cypress-firefox"
   },
   "repository": {
     "type": "git",
