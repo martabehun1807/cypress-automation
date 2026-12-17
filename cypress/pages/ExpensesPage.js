@@ -8,7 +8,13 @@ class ExpensesPage {
   }
 
   enterMileage(mileage) {
-    cy.get("#addExpenseMileage").clear().type(mileage);
+    cy.get("#addExpenseMileage").should("have.value", "10000");
+
+    cy.get("#addExpenseMileage").type("{selectall}{backspace}");
+
+    cy.get("#addExpenseMileage").should("have.value", "");
+
+    cy.get("#addExpenseMileage").type(mileage).should("have.value", mileage);
   }
 
   enterLiters(liters) {
@@ -20,9 +26,7 @@ class ExpensesPage {
   }
 
   saveExpense() {
-    cy.get(".modal.show")
-      .contains("button", "Add")
-      .click();
+    cy.get(".modal.show").contains("button", "Add").click();
   }
 
   verifyExpenseExists(liters, cost) {
