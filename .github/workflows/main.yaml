@@ -31,3 +31,10 @@ jobs:
 
       - name: Run Cypress QAuto2 tests
         run: npm run test:qauto2 -- --browser firefox --spec "cypress/e2e/garage.cy.js,cypress/e2e/expenses.cy.js"
+
+      - name: Upload Cypress screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
