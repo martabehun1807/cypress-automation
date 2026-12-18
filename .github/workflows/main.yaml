@@ -20,18 +20,20 @@ jobs:
         run: docker build -t cypress-tests .
 
       - name: Prepare screenshots directory
-        run: mkdir -p cypress/screenshots
+        run: |
+          mkdir -p cypress/screenshots
+          sudo chown -R 1001:1001 cypress/screenshots
 
       - name: Run Cypress Example tests in Docker
         run: |
-          docker run --rm \
+          docker run --rm --shm-size=2g \
             -v "$PWD/cypress/screenshots:/e2e/cypress/screenshots" \
             cypress-tests \
             npx cypress run --browser firefox --spec cypress/e2e/spec.cy.js
 
       - name: Run Cypress QAuto tests in Docker
         run: |
-          docker run --rm \
+          docker run --rm --shm-size=2g \
             -e CYPRESS_qautoPassword \
             -v "$PWD/cypress/screenshots:/e2e/cypress/screenshots" \
             cypress-tests \
@@ -39,7 +41,7 @@ jobs:
 
       - name: Run Cypress QAuto2 tests in Docker
         run: |
-          docker run --rm \
+          docker run --rm --shm-size=2g \
             -e CYPRESS_qauto2Password \
             -v "$PWD/cypress/screenshots:/e2e/cypress/screenshots" \
             cypress-tests \
