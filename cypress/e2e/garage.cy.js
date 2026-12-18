@@ -7,6 +7,17 @@ describe("Garage API Tests", () => {
   const loginPage = new LoginPage();
   const expensesPage = new ExpensesPage();
 
+  let createdCarId;
+
+  afterEach(() => {
+    if (createdCarId !== undefined) {
+      cy.deleteCar(createdCarId).then((response) => {
+        createdCarId = undefined;
+        expect(response.status).to.eq(200);
+      });
+    }
+  });
+
   it("Should create a car and fuel expense via API", () => {
     cy.visit("/", {
       auth: {
@@ -39,14 +50,13 @@ describe("Garage API Tests", () => {
     garagePage.saveCar();
 
     cy.wait("@createCar").then((interception) => {
+      createdCarId = interception.response.body.data?.id;
+
       expect(interception.response.statusCode).to.eq(201);
       expect(interception.response.body.status).to.eq("ok");
+      expect(createdCarId).to.be.a("number");
 
-      const carId = interception.response.body.data.id;
-
-      expect(carId).to.be.a("number");
-
-      cy.wrap(carId).as("createdCarId");
+      cy.wrap(createdCarId).as("createdCarId");
     });
 
     garagePage.verifyCarExists("BMW", "X5");
@@ -56,9 +66,7 @@ describe("Garage API Tests", () => {
         expect(response.status).to.eq(200);
         expect(response.body.status).to.eq("ok");
 
-        const createdCar = response.body.data.find(
-          (car) => car.id === carId
-        );
+        const createdCar = response.body.data.find((car) => car.id === carId);
 
         expect(createdCar).to.exist;
         expect(createdCar.brand).to.eq("BMW");
@@ -89,9 +97,7 @@ describe("Garage API Tests", () => {
 
       cy.wait("@getExpenses").then((interception) => {
         const requestUrl = new URL(interception.request.url);
-        const requestedCarId = Number(
-          requestUrl.searchParams.get("carId")
-        );
+        const requestedCarId = Number(requestUrl.searchParams.get("carId"));
 
         expect(requestedCarId).to.eq(carId);
         expect(interception.response.statusCode).to.eq(200);

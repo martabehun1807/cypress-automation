@@ -1,0 +1,55 @@
+name: Cypress Docker Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  cypress-tests:
+    runs-on: ubuntu-latest
+
+    env:
+      CYPRESS_qautoPassword: ${{ secrets.QAUTOPASSWORD }}
+      CYPRESS_qauto2Password: ${{ secrets.QAUTO2PASSWORD }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t cypress-tests .
+
+      - name: Prepare screenshots directory
+        run: |
+          mkdir -p cypress/screenshots
+          sudo chown -R 1001:1001 cypress/screenshots
+
+      - name: Run Cypress Example tests in Docker
+        run: |
+          docker run --rm --shm-size=2g \
+            -v "$PWD/cypress/screenshots:/e2e/cypress/screenshots" \
+            cypress-tests \
+            npx cypress run --browser firefox --spec cypress/e2e/spec.cy.js
+
+      - name: Run Cypress QAuto tests in Docker
+        run: |
+          docker run --rm --shm-size=2g \
+            -e CYPRESS_qautoPassword \
+            -v "$PWD/cypress/screenshots:/e2e/cypress/screenshots" \
+            cypress-tests \
+            npm run test:qauto -- --browser firefox --spec "cypress/e2e/garage.cy.js,cypress/e2e/expenses.cy.js"
+
+      - name: Run Cypress QAuto2 tests in Docker
+        run: |
+          docker run --rm --shm-size=2g \
+            -e CYPRESS_qauto2Password \
+            -v "$PWD/cypress/screenshots:/e2e/cypress/screenshots" \
+            cypress-tests \
+            npm run test:qauto2 -- --browser firefox --spec "cypress/e2e/garage.cy.js,cypress/e2e/expenses.cy.js"
+
+      - name: Upload Cypress screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
